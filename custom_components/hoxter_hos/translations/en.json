@@ -2,20 +2,20 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up Hoxter HOS / ABRA",
-        "description": "Select the discovered ABRACU Bluetooth device or enter its address manually.",
+        "title": "Set up Hoxter HOS A / ABRA",
+        "description": "Select the discovered ABRACU Bluetooth device or enter its address manually. This integration is read-only and sets up Modul A / burn control only.",
         "data": {
           "address": "Bluetooth address",
           "name": "Name"
         }
       },
       "bluetooth_confirm": {
-        "title": "Hoxter HOS / ABRA found",
+        "title": "Hoxter HOS A / ABRA found",
         "description": "Do you want to set up {name} ({address})?"
       }
     },
     "error": {
-      "no_devices_found": "No ABRACU device found. Check Bluetooth range and whether the device is powered on."
+      "no_devices_found": "No ABRACU device found. Check Bluetooth range and whether the device is powered on. ABRACU requires an active ESPHome Bluetooth Proxy or a direct Bluetooth adapter."
     },
     "abort": {
       "already_configured": "This ABRACU device is already configured.",
@@ -25,7 +25,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Hoxter HOS / ABRA options",
+        "title": "Hoxter HOS A / ABRA options",
         "data": {
           "scan_interval": "Polling interval in seconds"
         }
@@ -34,23 +34,23 @@
   },
   "entity": {
     "sensor": {
-      "ambient_temperature_candidate": {
-        "name": "Ambient temperature"
+      "t_start": {
+        "name": "T-START"
       },
-      "unknown_value_0_1": {
-        "name": "Unknown value 0-1"
+      "firebox_temperature": {
+        "name": "Firebox temperature"
       },
-      "air_operating_status_byte_4": {
-        "name": "Air/operating status byte 4"
+      "air_status": {
+        "name": "Air status"
       },
-      "status_byte_5": {
+      "draught_lever_status": {
         "name": "Draught lever status byte 5"
       },
-      "status_byte_6": {
-        "name": "Status byte 6"
+      "flap_position_candidate": {
+        "name": "Flap position candidate"
       },
-      "seconds_counter": {
-        "name": "Status time counter"
+      "burn_time_candidate": {
+        "name": "Burn time candidate"
       },
       "rssi": {
         "name": "Signal strength"
@@ -81,7 +81,7 @@
       }
     },
     "binary_sensor": {
-      "door_open_candidate": {
+      "door_open": {
         "name": "Door open"
       },
       "door_air_state_candidate": {

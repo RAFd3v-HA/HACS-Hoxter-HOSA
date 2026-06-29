@@ -1,4 +1,4 @@
-"""Sensors for Hoxter HOS / ABRA."""
+"""Sensors for Hoxter HOS A / ABRA."""
 
 from __future__ import annotations
 
@@ -27,39 +27,44 @@ class HoxterHosSensorEntityDescription(SensorEntityDescription):
 
 SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
     HoxterHosSensorEntityDescription(
-        key="ambient_temperature_candidate",
-        translation_key="ambient_temperature_candidate",
+        key="t_start",
+        translation_key="t_start",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: data.status_341.t_start,
+    ),
+    HoxterHosSensorEntityDescription(
+        key="firebox_temperature",
+        translation_key="firebox_temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
-        value_fn=lambda data: data.status_341.ambient_temperature_candidate,
+        value_fn=lambda data: data.status_341.firebox_temperature,
     ),
     HoxterHosSensorEntityDescription(
-        key="unknown_value_0_1",
-        translation_key="unknown_value_0_1",
-        value_fn=lambda data: data.status_341.value_0_1,
+        key="air_status",
+        translation_key="air_status",
+        value_fn=lambda data: data.status_341.air_status,
     ),
     HoxterHosSensorEntityDescription(
-        key="air_operating_status_byte_4",
-        translation_key="air_operating_status_byte_4",
-        value_fn=lambda data: data.status_341.air_operating_status_byte_4,
+        key="draught_lever_status",
+        translation_key="draught_lever_status",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        entity_registry_enabled_default=False,
+        value_fn=lambda data: data.status_341.draught_lever_status,
     ),
     HoxterHosSensorEntityDescription(
-        key="status_byte_5",
-        translation_key="status_byte_5",
-        value_fn=lambda data: data.status_341.status_byte_5,
+        key="flap_position_candidate",
+        translation_key="flap_position_candidate",
+        value_fn=lambda data: data.status_341.flap_position_candidate,
     ),
     HoxterHosSensorEntityDescription(
-        key="status_byte_6",
-        translation_key="status_byte_6",
-        value_fn=lambda data: data.status_341.status_byte_6,
-    ),
-    HoxterHosSensorEntityDescription(
-        key="seconds_counter",
-        translation_key="seconds_counter",
+        key="burn_time_candidate",
+        translation_key="burn_time_candidate",
         native_unit_of_measurement="s",
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda data: data.status_341.seconds_counter,
+        value_fn=lambda data: data.status_341.burn_time_candidate,
     ),
     HoxterHosSensorEntityDescription(
         key="rssi",
@@ -131,7 +136,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Hoxter HOS / ABRA sensors."""
+    """Set up Hoxter HOS A / ABRA sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS
@@ -139,7 +144,7 @@ async def async_setup_entry(
 
 
 class HoxterHosSensor(HoxterHosEntity, SensorEntity):
-    """Representation of a Hoxter HOS / ABRA sensor."""
+    """Representation of a Hoxter HOS A / ABRA sensor."""
 
     entity_description: HoxterHosSensorEntityDescription
 

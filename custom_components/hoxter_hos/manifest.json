@@ -1,7 +1,7 @@
 {
   "domain": "hoxter_hos",
-  "name": "Hoxter HOS / ABRA",
-  "version": "0.1.0-alpha.2",
+  "name": "Hoxter HOS A / ABRA",
+  "version": "0.1.0-alpha.3",
   "documentation": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-ABRA",
   "issue_tracker": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-ABRA/issues",
   "codeowners": ["@RAFd3v-HA"],
@@ -18,7 +18,6 @@
       "connectable": true
     }
   ],
-  "dependencies": ["bluetooth_adapters"],
-  "after_dependencies": ["bluetooth"],
+  "dependencies": ["bluetooth"],
   "requirements": []
 }

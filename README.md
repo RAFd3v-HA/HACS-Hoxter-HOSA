@@ -1,21 +1,93 @@
-# Hoxter HOS / ABRA Home Assistant Integration
+# Hoxter HOS A / ABRA Home Assistant Integration
 
-Version: 0.1.0-alpha.2
+Version: `0.1.0-alpha.3`
 
-Read-only BLE/GATT Alpha for Hoxter ABRACU.
+Read-only BLE/GATT Alpha for Hoxter `ABRACU` / HOS A Modul A (Abbrandsteuerung).
 
-Changes in alpha.2:
+## Safety scope
 
-- Default polling changed from 30 seconds to 10 seconds.
-- 34FEB341 parser updated with current reverse-engineering results:
-  - byte 2: ambient temperature candidate
-  - byte 3: door open candidate
-  - byte 4: air/operating status byte
-  - byte 5: draught lever / air-flap normal-position candidate
-  - byte 11..12: status seconds counter candidate, big-endian
+This integration is intentionally read-only.
+
+It reads only these GATT characteristics:
+
+- `34FEB341-C87B-11E8-B568-0800200C9A70`
+- `34FEB343-C87B-11E8-B568-0800200C9A70`
+- `34FEB344-C87B-11E8-B568-0800200C9A70`
+- `34FEB345-C87B-11E8-B568-0800200C9A70`
+
+It never writes to:
+
+- `34FEB342-C87B-11E8-B568-0800200C9A70`
+- `34FEB346-C87B-11E8-B568-0800200C9A70`
+- `34FEB347-C87B-11E8-B568-0800200C9A70`
+- `34FEB348-C87B-11E8-B568-0800200C9A70`
+
+## Changes in alpha.3
+
+- Integration renamed to `Hoxter HOS A / ABRA`.
+- Modul W/Kesselkreis entities removed from the intended scope.
+- Default polling remains 10 seconds.
+- `34FEB341` parser updated with current reverse-engineering results:
+  - bytes `0..1`: `T-START`, observed `180 °C`
+  - byte `2`: firebox/interior temperature candidate
+  - byte `3`: door open
+  - byte `4`: air/burn operating status
+  - byte `5`: draught lever / air-flap normal-position candidate
+  - byte `6`: flap position / phase candidate
+  - bytes `11..12`: burn-time/status seconds counter candidate, big-endian
+- Uses `bleak_retry_connector` when available for more robust Home Assistant Bluetooth / ESPHome Bluetooth Proxy connections.
 - Raw sensors remain disabled by default.
-- Integration remains read-only. No write characteristics are used.
 
-Install:
+## Entities
 
-Copy `custom_components/hoxter_hos` to `/config/custom_components/hoxter_hos` and restart Home Assistant.
+Main entities:
+
+- `sensor.hoxter_t_start`
+- `sensor.hoxter_feuerraumtemperatur`
+- `binary_sensor.hoxter_tuer_offen`
+- `sensor.hoxter_luftstatus`
+- `binary_sensor.hoxter_zuglufthebel_normalstellung_kandidat`
+- `sensor.hoxter_klappenposition_kandidat`
+- `sensor.hoxter_brennzeit_kandidat`
+
+Diagnostic / disabled by default:
+
+- RSSI
+- Software revision
+- raw characteristic dumps
+- `34FEB345` text candidate
+
+## Requirements
+
+ABRACU must be reachable through either:
+
+- a local Bluetooth adapter on the Home Assistant host, or
+- an ESPHome Bluetooth Proxy with `bluetooth_proxy.active: true`.
+
+Shelly BLU Gateway is not sufficient for this integration because ABRACU values are read through active BLE GATT reads.
+
+## Installation
+
+Copy `custom_components/hoxter_hos` to:
+
+```text
+/config/custom_components/hoxter_hos
+```
+
+Restart Home Assistant, then add the integration via:
+
+```text
+Settings → Devices & services → Add integration → Hoxter HOS A / ABRA
+```
+
+## Debug logging
+
+```yaml
+logger:
+  default: warning
+  logs:
+    custom_components.hoxter_hos: debug
+    homeassistant.components.bluetooth: debug
+    homeassistant.components.esphome.bluetooth: debug
+    bleak_retry_connector: debug
+```

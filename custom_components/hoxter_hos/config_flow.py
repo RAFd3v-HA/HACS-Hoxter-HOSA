@@ -1,4 +1,4 @@
-"""Config flow for Hoxter HOS / ABRA."""
+"""Config flow for Hoxter HOS A / ABRA."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def _is_hoxter_service_info(service_info: BluetoothServiceInfoBleak) -> bool:
 
 
 class HoxterHosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Hoxter HOS / ABRA."""
+    """Handle a config flow for Hoxter HOS A / ABRA."""
 
     VERSION = 1
 
@@ -120,7 +120,7 @@ class HoxterHosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
 class HoxterHosOptionsFlow(config_entries.OptionsFlow):
-    """Handle options for Hoxter HOS / ABRA."""
+    """Handle options for Hoxter HOS A / ABRA."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
         """Initialize options flow."""

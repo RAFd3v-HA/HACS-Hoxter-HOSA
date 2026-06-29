@@ -1,4 +1,4 @@
-"""Constants for the Hoxter HOS / ABRA integration."""
+"""Constants for the Hoxter HOS A / ABRA integration."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "hoxter_hos"
-NAME: Final = "Hoxter HOS / ABRA"
+NAME: Final = "Hoxter HOS A / ABRA"
 MANUFACTURER: Final = "Hoxter"
 MODEL: Final = "ABRACU"
 

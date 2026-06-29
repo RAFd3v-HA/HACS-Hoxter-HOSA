@@ -2,20 +2,20 @@
   "config": {
     "step": {
       "user": {
-        "title": "Hoxter HOS / ABRA einrichten",
-        "description": "Wähle das erkannte ABRACU-Bluetooth-Gerät aus oder trage die Adresse manuell ein.",
+        "title": "Hoxter HOS A / ABRA einrichten",
+        "description": "Wähle das erkannte ABRACU-Bluetooth-Gerät aus oder trage die Adresse manuell ein. Diese Integration ist read-only und richtet nur Modul A / Abbrandsteuerung ein.",
         "data": {
           "address": "Bluetooth-Adresse",
           "name": "Name"
         }
       },
       "bluetooth_confirm": {
-        "title": "Hoxter HOS / ABRA gefunden",
+        "title": "Hoxter HOS A / ABRA gefunden",
         "description": "Möchtest du {name} ({address}) einrichten?"
       }
     },
     "error": {
-      "no_devices_found": "Kein ABRACU-Gerät gefunden. Prüfe Bluetooth-Reichweite und ob das Gerät eingeschaltet ist."
+      "no_devices_found": "Kein ABRACU-Gerät gefunden. Prüfe Bluetooth-Reichweite und ob das Gerät eingeschaltet ist. Für ABRACU ist ein aktiver ESPHome Bluetooth Proxy oder ein direkter Bluetooth-Adapter nötig."
     },
     "abort": {
       "already_configured": "Dieses ABRACU-Gerät ist bereits eingerichtet.",
@@ -25,7 +25,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "Hoxter HOS / ABRA Optionen",
+        "title": "Hoxter HOS A / ABRA Optionen",
         "data": {
           "scan_interval": "Abfrageintervall in Sekunden"
         }
@@ -34,23 +34,23 @@
   },
   "entity": {
     "sensor": {
-      "ambient_temperature_candidate": {
-        "name": "Umgebungstemperatur"
+      "t_start": {
+        "name": "T-START"
       },
-      "unknown_value_0_1": {
-        "name": "Unbekannter Wert 0-1"
+      "firebox_temperature": {
+        "name": "Feuerraumtemperatur"
       },
-      "air_operating_status_byte_4": {
-        "name": "Luft-/Betriebsstatus Byte 4"
+      "air_status": {
+        "name": "Luftstatus"
       },
-      "status_byte_5": {
+      "draught_lever_status": {
         "name": "Zuglufthebel Status Byte 5"
       },
-      "status_byte_6": {
-        "name": "Status Byte 6"
+      "flap_position_candidate": {
+        "name": "Klappenposition Kandidat"
       },
-      "seconds_counter": {
-        "name": "Status-Zeitzähler"
+      "burn_time_candidate": {
+        "name": "Brennzeit Kandidat"
       },
       "rssi": {
         "name": "Signalstärke"
@@ -81,7 +81,7 @@
       }
     },
     "binary_sensor": {
-      "door_open_candidate": {
+      "door_open": {
         "name": "Tür offen"
       },
       "door_air_state_candidate": {

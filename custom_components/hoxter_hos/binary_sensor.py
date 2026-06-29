@@ -1,4 +1,4 @@
-"""Binary sensors for Hoxter HOS / ABRA."""
+"""Binary sensors for Hoxter HOS A / ABRA."""
 
 from __future__ import annotations
 
@@ -29,10 +29,10 @@ class HoxterHosBinarySensorEntityDescription(BinarySensorEntityDescription):
 
 BINARY_SENSOR_DESCRIPTIONS: tuple[HoxterHosBinarySensorEntityDescription, ...] = (
     HoxterHosBinarySensorEntityDescription(
-        key="door_open_candidate",
-        translation_key="door_open_candidate",
+        key="door_open",
+        translation_key="door_open",
         device_class=BinarySensorDeviceClass.DOOR,
-        value_fn=lambda data: data.status_341.door_open_candidate,
+        value_fn=lambda data: data.status_341.door_open,
     ),
     HoxterHosBinarySensorEntityDescription(
         key="door_air_state_candidate",
@@ -53,7 +53,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Hoxter HOS / ABRA binary sensors."""
+    """Set up Hoxter HOS A / ABRA binary sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         HoxterHosBinarySensor(coordinator, description)
@@ -62,7 +62,7 @@ async def async_setup_entry(
 
 
 class HoxterHosBinarySensor(HoxterHosEntity, BinarySensorEntity):
-    """Representation of a Hoxter HOS / ABRA binary sensor."""
+    """Representation of a Hoxter HOS A / ABRA binary sensor."""
 
     entity_description: HoxterHosBinarySensorEntityDescription
 

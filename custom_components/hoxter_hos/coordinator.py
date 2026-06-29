@@ -1,4 +1,4 @@
-"""Data coordinator for the Hoxter HOS / ABRA BLE integration."""
+"""Data coordinator for the Hoxter HOS A / ABRA BLE integration."""
 
 from __future__ import annotations
 
@@ -9,6 +9,12 @@ from typing import Any
 
 from bleak import BleakClient
 from bleak.exc import BleakError
+
+try:
+    from bleak_retry_connector import BleakClientWithServiceCache, establish_connection
+except ImportError:  # pragma: no cover - fallback for non-HA test environments
+    BleakClientWithServiceCache = None  # type: ignore[assignment]
+    establish_connection = None  # type: ignore[assignment]
 
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
@@ -21,10 +27,12 @@ from .const import (
     DEFAULT_UPDATE_INTERVAL,
     DEVICE_INFO_CHARACTERISTICS,
     DOMAIN,
+    MANUFACTURER,
+    MODEL,
     NAME,
     READ_CHARACTERISTICS,
 )
-from .parser import HoxterData, decode_text, parse_hoxter_data
+from .parser import HoxterData, bytes_to_hex, decode_text, parse_hoxter_data
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -77,44 +85,78 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
         if ble_device is None:
             raise UpdateFailed(
                 "ABRACU Bluetooth-Gerät wurde aktuell nicht gefunden. "
-                "Prüfe Bluetooth-Reichweite oder ESPHome Bluetooth Proxy."
+                "Prüfe Bluetooth-Reichweite oder aktiven ESPHome Bluetooth Proxy."
             )
 
         raw_values: dict[str, bytes] = {}
         device_info_values: dict[str, str | None] = {}
+        client: BleakClient | Any | None = None
 
         try:
-            async with BleakClient(ble_device, timeout=20.0) as client:
-                if not client.is_connected:
-                    raise UpdateFailed("Bluetooth-Verbindung zu ABRACU konnte nicht hergestellt werden")
+            if establish_connection is not None and BleakClientWithServiceCache is not None:
+                client = await establish_connection(
+                    BleakClientWithServiceCache,
+                    ble_device,
+                    self.device_name,
+                    self.address,
+                    timeout=20.0,
+                )
+            else:
+                client = BleakClient(ble_device, timeout=20.0)
+                await client.connect()
 
-                for key, uuid in DEVICE_INFO_CHARACTERISTICS.items():
-                    try:
-                        value = await client.read_gatt_char(uuid)
-                        device_info_values[key] = decode_text(value)
-                    except (BleakError, asyncio.TimeoutError, OSError) as err:
-                        _LOGGER.debug("Device Information %s could not be read: %s", key, err)
-                        device_info_values[key] = None
+            if not client.is_connected:
+                raise UpdateFailed("Bluetooth-Verbindung zu ABRACU konnte nicht hergestellt werden")
 
-                for uuid in READ_CHARACTERISTICS:
-                    try:
-                        raw_values[uuid] = bytes(await client.read_gatt_char(uuid))
-                    except (BleakError, asyncio.TimeoutError, OSError) as err:
-                        _LOGGER.debug("Characteristic %s could not be read: %s", uuid, err)
+            for key, uuid in DEVICE_INFO_CHARACTERISTICS.items():
+                try:
+                    value = await client.read_gatt_char(uuid)
+                    device_info_values[key] = decode_text(value)
+                except (BleakError, asyncio.TimeoutError, OSError) as err:
+                    _LOGGER.debug("Device Information %s could not be read: %s", key, err)
+                    device_info_values[key] = None
+
+            for uuid in READ_CHARACTERISTICS:
+                try:
+                    raw = bytes(await client.read_gatt_char(uuid))
+                    raw_values[uuid] = raw
+                    _LOGGER.debug("Read %s: %s", uuid, bytes_to_hex(raw))
+                except (BleakError, asyncio.TimeoutError, OSError) as err:
+                    _LOGGER.debug("Characteristic %s could not be read: %s", uuid, err)
 
         except (BleakError, asyncio.TimeoutError, OSError) as err:
             raise UpdateFailed(f"Fehler beim Lesen des ABRACU BLE-Geräts: {err}") from err
+        finally:
+            if client is not None:
+                try:
+                    if client.is_connected:
+                        await client.disconnect()
+                except (BleakError, asyncio.TimeoutError, OSError) as err:
+                    _LOGGER.debug("Error while disconnecting from ABRACU: %s", err)
 
         rssi: int | None = getattr(ble_device, "rssi", None)
         name = getattr(ble_device, "name", None) or self.device_name
 
-        return parse_hoxter_data(
+        data = parse_hoxter_data(
             address=self.address,
             name=name,
             rssi=rssi,
             raw_values=raw_values,
             device_info_values=device_info_values,
         )
+        _LOGGER.debug(
+            "Decoded 34FEB341: t_start=%s, firebox_temperature=%s, door_open=%s, "
+            "air_status=%s, draught_lever_status=%s, flap_position_candidate=%s, "
+            "burn_time_candidate=%s",
+            data.status_341.t_start,
+            data.status_341.firebox_temperature,
+            data.status_341.door_open,
+            data.status_341.air_status,
+            data.status_341.draught_lever_status,
+            data.status_341.flap_position_candidate,
+            data.status_341.burn_time_candidate,
+        )
+        return data
 
     @property
     def device_info_dict(self) -> dict[str, Any]:
@@ -124,6 +166,8 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
             return {
                 "identifiers": {(DOMAIN, self.address)},
                 "name": self.device_name,
+                "manufacturer": MANUFACTURER,
+                "model": MODEL,
             }
 
         device_info = data.device_info
@@ -133,8 +177,8 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
             "identifiers": {(DOMAIN, serial)},
             "connections": {("bluetooth", self.address)},
             "name": data.name or self.device_name,
-            "manufacturer": device_info.manufacturer or "Hoxter",
-            "model": device_info.model or "ABRACU",
+            "manufacturer": device_info.manufacturer or MANUFACTURER,
+            "model": device_info.model or MODEL,
             "sw_version": device_info.software_revision or device_info.firmware_revision,
             "hw_version": device_info.hardware_revision,
         }
