@@ -97,9 +97,9 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
                 client = await establish_connection(
                     BleakClientWithServiceCache,
                     ble_device,
-                    self.device_name,
-                    self.address,
+                    name=self.device_name,
                     timeout=20.0,
+                    max_attempts=4,
                 )
             else:
                 client = BleakClient(ble_device, timeout=20.0)

@@ -1,6 +1,6 @@
 # Hoxter HOS A / ABRA Home Assistant Integration
 
-Version: `0.1.0-alpha.3`
+Version: `0.1.0-alpha.4`
 
 Read-only BLE/GATT Alpha for Hoxter `ABRACU` / HOS A Modul A (Abbrandsteuerung).
 
@@ -22,7 +22,7 @@ It never writes to:
 - `34FEB347-C87B-11E8-B568-0800200C9A70`
 - `34FEB348-C87B-11E8-B568-0800200C9A70`
 
-## Changes in alpha.3
+## Changes in alpha.4
 
 - Integration renamed to `Hoxter HOS A / ABRA`.
 - Modul W/Kesselkreis entities removed from the intended scope.
