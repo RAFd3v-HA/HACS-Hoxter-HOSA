@@ -1,0 +1,24 @@
+{
+  "domain": "hoxter_hos",
+  "name": "Hoxter HOS / ABRA",
+  "version": "0.1.0-alpha.1",
+  "documentation": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-ABRA",
+  "issue_tracker": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-ABRA/issues",
+  "codeowners": ["@RAFd3v-HA"],
+  "config_flow": true,
+  "iot_class": "local_polling",
+  "integration_type": "device",
+  "bluetooth": [
+    {
+      "local_name": "ABRACU*",
+      "connectable": true
+    },
+    {
+      "service_uuid": "34feb340-c87b-11e8-b568-0800200c9a70",
+      "connectable": true
+    }
+  ],
+  "dependencies": ["bluetooth_adapters"],
+  "after_dependencies": ["bluetooth"],
+  "requirements": []
+}

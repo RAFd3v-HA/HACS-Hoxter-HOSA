@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Set up Hoxter HOS / ABRA",
+        "description": "Select the discovered ABRACU Bluetooth device or enter its address manually.",
+        "data": {
+          "address": "Bluetooth address",
+          "name": "Name"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Hoxter HOS / ABRA found",
+        "description": "Do you want to set up {name} ({address})?"
+      }
+    },
+    "error": {
+      "no_devices_found": "No ABRACU device found. Check Bluetooth range and whether the device is powered on."
+    },
+    "abort": {
+      "already_configured": "This ABRACU device is already configured.",
+      "not_hoxter": "The discovered Bluetooth device is not a Hoxter ABRACU device."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hoxter HOS / ABRA options",
+        "data": {
+          "scan_interval": "Polling interval in seconds"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ambient_temperature_candidate": {
+        "name": "Ambient temperature candidate"
+      },
+      "unknown_value_0_1": {
+        "name": "Unknown value 0-1"
+      },
+      "status_byte_5": {
+        "name": "Status byte 5"
+      },
+      "status_byte_6": {
+        "name": "Status byte 6"
+      },
+      "rssi": {
+        "name": "Signal strength"
+      },
+      "firmware_revision": {
+        "name": "Firmware revision"
+      },
+      "hardware_revision": {
+        "name": "Hardware revision"
+      },
+      "software_revision": {
+        "name": "Software revision"
+      },
+      "raw_341": {
+        "name": "Raw data 34FEB341"
+      },
+      "raw_343": {
+        "name": "Raw data 34FEB343"
+      },
+      "raw_344": {
+        "name": "Raw data 34FEB344"
+      },
+      "raw_345": {
+        "name": "Raw data 34FEB345"
+      },
+      "info_345_text_candidate": {
+        "name": "Text candidate 34FEB345"
+      }
+    },
+    "binary_sensor": {
+      "door_open_candidate": {
+        "name": "Door open candidate"
+      },
+      "door_air_state_candidate": {
+        "name": "Door/air state candidate"
+      }
+    }
+  }
+}

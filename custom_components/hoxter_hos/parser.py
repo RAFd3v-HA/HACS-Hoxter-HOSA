@@ -1,0 +1,134 @@
+"""Parser for Hoxter ABRACU BLE payloads.
+
+This parser is intentionally conservative. Only the fields observed during
+initial reverse engineering are exposed as candidate values. No write commands
+are implemented.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from .const import CHAR_INFO_345, CHAR_STATUS_341, CHAR_STATUS_343, CHAR_STATUS_344
+
+
+def bytes_to_hex(data: bytes | bytearray | None) -> str | None:
+    """Return a stable HEX string for diagnostics."""
+    if data is None:
+        return None
+    return " ".join(f"{byte:02X}" for byte in data)
+
+
+def decode_text(data: bytes | bytearray | None) -> str | None:
+    """Decode UTF-8-like fields used by Device Information."""
+    if not data:
+        return None
+    text = bytes(data).decode("utf-8", errors="replace").strip("\x00\r\n\t ")
+    return text or None
+
+
+@dataclass(slots=True)
+class HoxterStatus341:
+    """Decoded candidate values from characteristic 34FEB341."""
+
+    raw: bytes = b""
+    raw_hex: str | None = None
+    value_0_1: int | None = None
+    ambient_temperature_candidate: int | None = None
+    door_open_candidate: bool | None = None
+    door_air_state_candidate: bool | None = None
+    status_byte_5: int | None = None
+    status_byte_6: int | None = None
+    payload_length: int = 0
+
+
+@dataclass(slots=True)
+class HoxterDeviceInformation:
+    """Device information read from the standard BLE DIS service."""
+
+    manufacturer: str | None = None
+    model: str | None = None
+    serial_number: str | None = None
+    hardware_revision: str | None = None
+    firmware_revision: str | None = None
+    software_revision: str | None = None
+
+
+@dataclass(slots=True)
+class HoxterData:
+    """All currently known ABRACU data."""
+
+    address: str
+    name: str
+    rssi: int | None = None
+    status_341: HoxterStatus341 = field(default_factory=HoxterStatus341)
+    raw_343_hex: str | None = None
+    raw_344_hex: str | None = None
+    raw_345_hex: str | None = None
+    info_345_text_candidate: str | None = None
+    device_info: HoxterDeviceInformation = field(default_factory=HoxterDeviceInformation)
+
+
+def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
+    """Parse characteristic 34FEB341.
+
+    Observed examples:
+      - door closed: B4 00 1C 00 00 01 06 00 00 00 00 00 00
+      - door open:   B4 00 1C 01 01 01 06 00 00 00 00 00 00
+
+    Current cautious mapping:
+      - bytes 0..1 little-endian: unknown parameter/value, observed 180
+      - byte 2: ambient/room temperature candidate, observed 28
+      - byte 3: door open candidate, observed 0/1
+      - byte 4: related door/air/start status candidate, observed 0/1
+      - byte 5: status byte
+      - byte 6: status byte
+    """
+    data = bytes(payload or b"")
+    parsed = HoxterStatus341(raw=data, raw_hex=bytes_to_hex(data), payload_length=len(data))
+
+    if len(data) >= 2:
+        parsed.value_0_1 = int.from_bytes(data[0:2], "little", signed=False)
+    if len(data) >= 3:
+        parsed.ambient_temperature_candidate = data[2]
+    if len(data) >= 4:
+        parsed.door_open_candidate = data[3] == 1
+    if len(data) >= 5:
+        parsed.door_air_state_candidate = data[4] == 1
+    if len(data) >= 6:
+        parsed.status_byte_5 = data[5]
+    if len(data) >= 7:
+        parsed.status_byte_6 = data[6]
+
+    return parsed
+
+
+def parse_hoxter_data(
+    *,
+    address: str,
+    name: str,
+    rssi: int | None,
+    raw_values: dict[str, bytes],
+    device_info_values: dict[str, str | None],
+) -> HoxterData:
+    """Build a HoxterData object from raw BLE read values."""
+    info_345 = raw_values.get(CHAR_INFO_345)
+
+    return HoxterData(
+        address=address,
+        name=name,
+        rssi=rssi,
+        status_341=parse_341(raw_values.get(CHAR_STATUS_341)),
+        raw_343_hex=bytes_to_hex(raw_values.get(CHAR_STATUS_343)),
+        raw_344_hex=bytes_to_hex(raw_values.get(CHAR_STATUS_344)),
+        raw_345_hex=bytes_to_hex(info_345),
+        info_345_text_candidate=decode_text(info_345),
+        device_info=HoxterDeviceInformation(
+            manufacturer=device_info_values.get("manufacturer"),
+            model=device_info_values.get("model"),
+            serial_number=device_info_values.get("serial_number"),
+            hardware_revision=device_info_values.get("hardware_revision"),
+            firmware_revision=device_info_values.get("firmware_revision"),
+            software_revision=device_info_values.get("software_revision"),
+        ),
+    )

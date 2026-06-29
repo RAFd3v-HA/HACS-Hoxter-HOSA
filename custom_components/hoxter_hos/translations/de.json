@@ -1,0 +1,86 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hoxter HOS / ABRA einrichten",
+        "description": "Wähle das erkannte ABRACU-Bluetooth-Gerät aus oder trage die Adresse manuell ein.",
+        "data": {
+          "address": "Bluetooth-Adresse",
+          "name": "Name"
+        }
+      },
+      "bluetooth_confirm": {
+        "title": "Hoxter HOS / ABRA gefunden",
+        "description": "Möchtest du {name} ({address}) einrichten?"
+      }
+    },
+    "error": {
+      "no_devices_found": "Kein ABRACU-Gerät gefunden. Prüfe Bluetooth-Reichweite und ob das Gerät eingeschaltet ist."
+    },
+    "abort": {
+      "already_configured": "Dieses ABRACU-Gerät ist bereits eingerichtet.",
+      "not_hoxter": "Das erkannte Bluetooth-Gerät ist kein Hoxter ABRACU-Gerät."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Hoxter HOS / ABRA Optionen",
+        "data": {
+          "scan_interval": "Abfrageintervall in Sekunden"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "ambient_temperature_candidate": {
+        "name": "Umgebungstemperatur Kandidat"
+      },
+      "unknown_value_0_1": {
+        "name": "Unbekannter Wert 0-1"
+      },
+      "status_byte_5": {
+        "name": "Status Byte 5"
+      },
+      "status_byte_6": {
+        "name": "Status Byte 6"
+      },
+      "rssi": {
+        "name": "Signalstärke"
+      },
+      "firmware_revision": {
+        "name": "Firmware Revision"
+      },
+      "hardware_revision": {
+        "name": "Hardware Revision"
+      },
+      "software_revision": {
+        "name": "Software Revision"
+      },
+      "raw_341": {
+        "name": "Rohdaten 34FEB341"
+      },
+      "raw_343": {
+        "name": "Rohdaten 34FEB343"
+      },
+      "raw_344": {
+        "name": "Rohdaten 34FEB344"
+      },
+      "raw_345": {
+        "name": "Rohdaten 34FEB345"
+      },
+      "info_345_text_candidate": {
+        "name": "Text Kandidat 34FEB345"
+      }
+    },
+    "binary_sensor": {
+      "door_open_candidate": {
+        "name": "Tür offen Kandidat"
+      },
+      "door_air_state_candidate": {
+        "name": "Tür/Luftstatus Kandidat"
+      }
+    }
+  }
+}

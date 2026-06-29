@@ -1,0 +1,49 @@
+"""Constants for the Hoxter HOS / ABRA integration."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Final
+
+DOMAIN: Final = "hoxter_hos"
+NAME: Final = "Hoxter HOS / ABRA"
+MANUFACTURER: Final = "Hoxter"
+MODEL: Final = "ABRACU"
+
+DEFAULT_SCAN_INTERVAL: Final = 30
+DEFAULT_UPDATE_INTERVAL: Final = timedelta(seconds=DEFAULT_SCAN_INTERVAL)
+
+SERVICE_UUID: Final = "34feb340-c87b-11e8-b568-0800200c9a70"
+
+CHAR_STATUS_341: Final = "34feb341-c87b-11e8-b568-0800200c9a70"
+CHAR_WRITE_342: Final = "34feb342-c87b-11e8-b568-0800200c9a70"
+CHAR_STATUS_343: Final = "34feb343-c87b-11e8-b568-0800200c9a70"
+CHAR_STATUS_344: Final = "34feb344-c87b-11e8-b568-0800200c9a70"
+CHAR_INFO_345: Final = "34feb345-c87b-11e8-b568-0800200c9a70"
+CHAR_WRITE_346: Final = "34feb346-c87b-11e8-b568-0800200c9a70"
+CHAR_WRITE_347: Final = "34feb347-c87b-11e8-b568-0800200c9a70"
+CHAR_WRITE_348: Final = "34feb348-c87b-11e8-b568-0800200c9a70"
+
+READ_CHARACTERISTICS: Final = (
+    CHAR_STATUS_341,
+    CHAR_STATUS_343,
+    CHAR_STATUS_344,
+    CHAR_INFO_345,
+)
+
+# Standard Device Information Service characteristics
+CHAR_MANUFACTURER_NAME: Final = "00002a29-0000-1000-8000-00805f9b34fb"
+CHAR_MODEL_NUMBER: Final = "00002a24-0000-1000-8000-00805f9b34fb"
+CHAR_SERIAL_NUMBER: Final = "00002a25-0000-1000-8000-00805f9b34fb"
+CHAR_HARDWARE_REVISION: Final = "00002a27-0000-1000-8000-00805f9b34fb"
+CHAR_FIRMWARE_REVISION: Final = "00002a26-0000-1000-8000-00805f9b34fb"
+CHAR_SOFTWARE_REVISION: Final = "00002a28-0000-1000-8000-00805f9b34fb"
+
+DEVICE_INFO_CHARACTERISTICS: Final = {
+    "manufacturer": CHAR_MANUFACTURER_NAME,
+    "model": CHAR_MODEL_NUMBER,
+    "serial_number": CHAR_SERIAL_NUMBER,
+    "hardware_revision": CHAR_HARDWARE_REVISION,
+    "firmware_revision": CHAR_FIRMWARE_REVISION,
+    "software_revision": CHAR_SOFTWARE_REVISION,
+}
