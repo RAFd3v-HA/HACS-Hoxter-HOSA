@@ -1,4 +1,4 @@
-"""Sensors for Hoxter HOS A / ABRA."""
+"""Sensors for Hoxter HOS A."""
 
 from __future__ import annotations
 
@@ -67,14 +67,6 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         value_fn=lambda data: data.status_341.burn_time_candidate,
     ),
     HoxterHosSensorEntityDescription(
-        key="rssi",
-        translation_key="rssi",
-        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
-        native_unit_of_measurement="dBm",
-        entity_registry_enabled_default=False,
-        value_fn=lambda data: data.rssi,
-    ),
-    HoxterHosSensorEntityDescription(
         key="firmware_revision",
         translation_key="firmware_revision",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -136,7 +128,7 @@ async def async_setup_entry(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Set up Hoxter HOS A / ABRA sensors."""
+    """Set up Hoxter HOS A sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
     async_add_entities(
         HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS
@@ -144,7 +136,7 @@ async def async_setup_entry(
 
 
 class HoxterHosSensor(HoxterHosEntity, SensorEntity):
-    """Representation of a Hoxter HOS A / ABRA sensor."""
+    """Representation of a Hoxter HOS A sensor."""
 
     entity_description: HoxterHosSensorEntityDescription
 

@@ -1,4 +1,4 @@
-"""Data coordinator for the Hoxter HOS A / ABRA BLE integration."""
+"""Data coordinator for the Hoxter HOS A BLE integration."""
 
 from __future__ import annotations
 
@@ -38,7 +38,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
-    """Coordinator that performs read-only GATT reads from ABRACU."""
+    """Coordinator that performs read-only GATT reads from the Hoxter HOS A device."""
 
     config_entry: ConfigEntry
 
@@ -66,7 +66,7 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
         )
 
     async def _async_update_data(self) -> HoxterData:
-        """Fetch data from the ABRACU BLE device."""
+        """Fetch data from the Hoxter HOS A BLE device."""
         async with self._lock:
             return await self._async_read_device()
 
@@ -84,7 +84,7 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
 
         if ble_device is None:
             raise UpdateFailed(
-                "ABRACU Bluetooth-Gerät wurde aktuell nicht gefunden. "
+                "Hoxter HOS A Bluetooth-Gerät wurde aktuell nicht gefunden. "
                 "Prüfe Bluetooth-Reichweite oder aktiven ESPHome Bluetooth Proxy."
             )
 
@@ -106,7 +106,7 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
                 await client.connect()
 
             if not client.is_connected:
-                raise UpdateFailed("Bluetooth-Verbindung zu ABRACU konnte nicht hergestellt werden")
+                raise UpdateFailed("Bluetooth-Verbindung zu Hoxter HOS A konnte nicht hergestellt werden")
 
             for key, uuid in DEVICE_INFO_CHARACTERISTICS.items():
                 try:
@@ -125,22 +125,18 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
                     _LOGGER.debug("Characteristic %s could not be read: %s", uuid, err)
 
         except (BleakError, asyncio.TimeoutError, OSError) as err:
-            raise UpdateFailed(f"Fehler beim Lesen des ABRACU BLE-Geräts: {err}") from err
+            raise UpdateFailed(f"Fehler beim Lesen des Hoxter HOS A BLE-Geräts: {err}") from err
         finally:
             if client is not None:
                 try:
                     if client.is_connected:
                         await client.disconnect()
                 except (BleakError, asyncio.TimeoutError, OSError) as err:
-                    _LOGGER.debug("Error while disconnecting from ABRACU: %s", err)
-
-        rssi: int | None = getattr(ble_device, "rssi", None)
-        name = getattr(ble_device, "name", None) or self.device_name
+                    _LOGGER.debug("Error while disconnecting from Hoxter HOS A: %s", err)
 
         data = parse_hoxter_data(
             address=self.address,
-            name=name,
-            rssi=rssi,
+            name=self.device_name,
             raw_values=raw_values,
             device_info_values=device_info_values,
         )
@@ -176,9 +172,9 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
         return {
             "identifiers": {(DOMAIN, serial)},
             "connections": {("bluetooth", self.address)},
-            "name": data.name or self.device_name,
-            "manufacturer": device_info.manufacturer or MANUFACTURER,
-            "model": device_info.model or MODEL,
+            "name": self.device_name,
+            "manufacturer": MANUFACTURER,
+            "model": MODEL,
             "sw_version": device_info.software_revision or device_info.firmware_revision,
             "hw_version": device_info.hardware_revision,
         }

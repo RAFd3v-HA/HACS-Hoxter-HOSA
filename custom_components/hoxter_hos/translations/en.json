@@ -2,30 +2,30 @@
   "config": {
     "step": {
       "user": {
-        "title": "Set up Hoxter HOS A / ABRA",
-        "description": "Select the discovered ABRACU Bluetooth device or enter its address manually. This integration is read-only and sets up Modul A / burn control only.",
+        "title": "Set up Hoxter HOS A",
+        "description": "Select the discovered Hoxter HOS A Bluetooth device or enter its address manually. This integration is read-only and sets up Modul A / burn control only.",
         "data": {
           "address": "Bluetooth address",
           "name": "Name"
         }
       },
       "bluetooth_confirm": {
-        "title": "Hoxter HOS A / ABRA found",
+        "title": "Hoxter HOS A found",
         "description": "Do you want to set up {name} ({address})?"
       }
     },
     "error": {
-      "no_devices_found": "No ABRACU device found. Check Bluetooth range and whether the device is powered on. ABRACU requires an active ESPHome Bluetooth Proxy or a direct Bluetooth adapter."
+      "no_devices_found": "No Hoxter HOS A device found. Check Bluetooth range and whether the device is powered on. An active ESPHome Bluetooth Proxy or a direct Bluetooth adapter is required."
     },
     "abort": {
-      "already_configured": "This ABRACU device is already configured.",
-      "not_hoxter": "The discovered Bluetooth device is not a Hoxter ABRACU device."
+      "already_configured": "This Hoxter HOS A device is already configured.",
+      "not_hoxter": "The discovered Bluetooth device is not a Hoxter HOS A device."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Hoxter HOS A / ABRA options",
+        "title": "Hoxter HOS A options",
         "data": {
           "scan_interval": "Polling interval in seconds"
         }
@@ -51,9 +51,6 @@
       },
       "burn_time_candidate": {
         "name": "Burn time candidate"
-      },
-      "rssi": {
-        "name": "Signal strength"
       },
       "firmware_revision": {
         "name": "Firmware revision"

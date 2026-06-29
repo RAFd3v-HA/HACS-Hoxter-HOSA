@@ -1,4 +1,4 @@
-"""Constants for the Hoxter HOS A / ABRA integration."""
+"""Constants for the Hoxter HOS A integration."""
 
 from __future__ import annotations
 
@@ -6,9 +6,9 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "hoxter_hos"
-NAME: Final = "Hoxter HOS A / ABRA"
+NAME: Final = "Hoxter HOS A"
 MANUFACTURER: Final = "Hoxter"
-MODEL: Final = "ABRACU"
+MODEL: Final = "HOS A"
 
 DEFAULT_SCAN_INTERVAL: Final = 10
 DEFAULT_UPDATE_INTERVAL: Final = timedelta(seconds=DEFAULT_SCAN_INTERVAL)

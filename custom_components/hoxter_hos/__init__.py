@@ -1,4 +1,4 @@
-"""Hoxter HOS A / ABRA BLE integration."""
+"""Hoxter HOS A BLE integration."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Hoxter HOS A / ABRA from a config entry."""
+    """Set up Hoxter HOS A from a config entry."""
     entry.async_on_unload(entry.add_update_listener(_async_update_listener))
     coordinator = HoxterHosCoordinator(hass, entry)
 

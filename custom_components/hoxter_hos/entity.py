@@ -1,4 +1,4 @@
-"""Shared entity helpers for Hoxter HOS A / ABRA."""
+"""Shared entity helpers for Hoxter HOS A."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from .coordinator import HoxterHosCoordinator
 
 
 class HoxterHosEntity(CoordinatorEntity[HoxterHosCoordinator]):
-    """Base entity for Hoxter HOS A / ABRA."""
+    """Base entity for Hoxter HOS A."""
 
     _attr_has_entity_name = True
 

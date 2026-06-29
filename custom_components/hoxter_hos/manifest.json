@@ -1,10 +1,12 @@
 {
   "domain": "hoxter_hos",
-  "name": "Hoxter HOS A / ABRA",
-  "version": "0.1.0-alpha.4",
-  "documentation": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-ABRA",
-  "issue_tracker": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-ABRA/issues",
-  "codeowners": ["@RAFd3v-HA"],
+  "name": "Hoxter HOS A",
+  "version": "0.1.0-alpha.6",
+  "documentation": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-A",
+  "issue_tracker": "https://github.com/RAFd3v-HA/HACS-Hoxter-HOS-A/issues",
+  "codeowners": [
+    "@RAFd3v-HA"
+  ],
   "config_flow": true,
   "iot_class": "local_polling",
   "integration_type": "device",
@@ -18,6 +20,8 @@
       "connectable": true
     }
   ],
-  "dependencies": ["bluetooth"],
+  "dependencies": [
+    "bluetooth"
+  ],
   "requirements": []
 }

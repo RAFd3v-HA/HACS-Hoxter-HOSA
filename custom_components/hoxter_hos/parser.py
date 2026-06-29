@@ -1,7 +1,7 @@
-"""Parser for Hoxter ABRACU BLE payloads.
+"""Parser for Hoxter HOS A BLE payloads.
 
 This parser is intentionally conservative. It currently targets Hoxter HOS A /
-ABRA Modul A (Abbrandsteuerung) only. Modul W/Kesselkreis values are not
+Modul A (Abbrandsteuerung) only. Modul W/Kesselkreis values are not
 implemented because this installation does not include Modul W.
 
 No write commands are implemented.
@@ -61,11 +61,10 @@ class HoxterDeviceInformation:
 
 @dataclass(slots=True)
 class HoxterData:
-    """All currently known ABRACU Modul A data."""
+    """All currently known Hoxter HOS A Modul A data."""
 
     address: str
     name: str
-    rssi: int | None = None
     status_341: HoxterStatus341 = field(default_factory=HoxterStatus341)
     raw_343_hex: str | None = None
     raw_344_hex: str | None = None
@@ -119,7 +118,6 @@ def parse_hoxter_data(
     *,
     address: str,
     name: str,
-    rssi: int | None,
     raw_values: dict[str, bytes],
     device_info_values: dict[str, str | None],
 ) -> HoxterData:
@@ -129,7 +127,6 @@ def parse_hoxter_data(
     return HoxterData(
         address=address,
         name=name,
-        rssi=rssi,
         status_341=parse_341(raw_values.get(CHAR_STATUS_341)),
         raw_343_hex=bytes_to_hex(raw_values.get(CHAR_STATUS_343)),
         raw_344_hex=bytes_to_hex(raw_values.get(CHAR_STATUS_344)),

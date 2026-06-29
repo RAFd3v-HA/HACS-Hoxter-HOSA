@@ -2,30 +2,30 @@
   "config": {
     "step": {
       "user": {
-        "title": "Hoxter HOS A / ABRA einrichten",
-        "description": "Wähle das erkannte ABRACU-Bluetooth-Gerät aus oder trage die Adresse manuell ein. Diese Integration ist read-only und richtet nur Modul A / Abbrandsteuerung ein.",
+        "title": "Hoxter HOS A einrichten",
+        "description": "Wähle das erkannte Hoxter-HOS-A-Bluetooth-Gerät aus oder trage die Adresse manuell ein. Diese Integration ist read-only und richtet nur Modul A / Abbrandsteuerung ein.",
         "data": {
           "address": "Bluetooth-Adresse",
           "name": "Name"
         }
       },
       "bluetooth_confirm": {
-        "title": "Hoxter HOS A / ABRA gefunden",
+        "title": "Hoxter HOS A gefunden",
         "description": "Möchtest du {name} ({address}) einrichten?"
       }
     },
     "error": {
-      "no_devices_found": "Kein ABRACU-Gerät gefunden. Prüfe Bluetooth-Reichweite und ob das Gerät eingeschaltet ist. Für ABRACU ist ein aktiver ESPHome Bluetooth Proxy oder ein direkter Bluetooth-Adapter nötig."
+      "no_devices_found": "Kein Hoxter-HOS-A-Gerät gefunden. Prüfe Bluetooth-Reichweite und ob das Gerät eingeschaltet ist. Es ist ein aktiver ESPHome Bluetooth Proxy oder ein direkter Bluetooth-Adapter nötig."
     },
     "abort": {
-      "already_configured": "Dieses ABRACU-Gerät ist bereits eingerichtet.",
-      "not_hoxter": "Das erkannte Bluetooth-Gerät ist kein Hoxter ABRACU-Gerät."
+      "already_configured": "Dieses Hoxter-HOS-A-Gerät ist bereits eingerichtet.",
+      "not_hoxter": "Das erkannte Bluetooth-Gerät ist kein Hoxter-HOS-A-Gerät."
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "Hoxter HOS A / ABRA Optionen",
+        "title": "Hoxter HOS A Optionen",
         "data": {
           "scan_interval": "Abfrageintervall in Sekunden"
         }
@@ -51,9 +51,6 @@
       },
       "burn_time_candidate": {
         "name": "Brennzeit Kandidat"
-      },
-      "rssi": {
-        "name": "Signalstärke"
       },
       "firmware_revision": {
         "name": "Firmware Revision"
