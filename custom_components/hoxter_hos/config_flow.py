@@ -14,7 +14,7 @@ from homeassistant.const import CONF_ADDRESS, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import FlowResult
 
-from .const import DOMAIN, NAME, SERVICE_UUID
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, NAME, SERVICE_UUID
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -131,7 +131,7 @@ class HoxterHosOptionsFlow(config_entries.OptionsFlow):
         if user_input is not None:
             return self.async_create_entry(title="", data=user_input)
 
-        current_interval = self.config_entry.options.get("scan_interval", 30)
+        current_interval = self.config_entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
         return self.async_show_form(
             step_id="init",
             data_schema=vol.Schema(

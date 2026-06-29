@@ -37,7 +37,13 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[HoxterHosBinarySensorEntityDescription, ...] =
     HoxterHosBinarySensorEntityDescription(
         key="door_air_state_candidate",
         translation_key="door_air_state_candidate",
+        entity_registry_enabled_default=False,
         value_fn=lambda data: data.status_341.door_air_state_candidate,
+    ),
+    HoxterHosBinarySensorEntityDescription(
+        key="draught_lever_normal_candidate",
+        translation_key="draught_lever_normal_candidate",
+        value_fn=lambda data: data.status_341.draught_lever_normal_candidate,
     ),
 )
 

@@ -40,6 +40,11 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         value_fn=lambda data: data.status_341.value_0_1,
     ),
     HoxterHosSensorEntityDescription(
+        key="air_operating_status_byte_4",
+        translation_key="air_operating_status_byte_4",
+        value_fn=lambda data: data.status_341.air_operating_status_byte_4,
+    ),
+    HoxterHosSensorEntityDescription(
         key="status_byte_5",
         translation_key="status_byte_5",
         value_fn=lambda data: data.status_341.status_byte_5,
@@ -48,6 +53,13 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         key="status_byte_6",
         translation_key="status_byte_6",
         value_fn=lambda data: data.status_341.status_byte_6,
+    ),
+    HoxterHosSensorEntityDescription(
+        key="seconds_counter",
+        translation_key="seconds_counter",
+        native_unit_of_measurement="s",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        value_fn=lambda data: data.status_341.seconds_counter,
     ),
     HoxterHosSensorEntityDescription(
         key="rssi",

@@ -36,9 +36,12 @@ class HoxterStatus341:
     value_0_1: int | None = None
     ambient_temperature_candidate: int | None = None
     door_open_candidate: bool | None = None
+    air_operating_status_byte_4: int | None = None
     door_air_state_candidate: bool | None = None
     status_byte_5: int | None = None
+    draught_lever_normal_candidate: bool | None = None
     status_byte_6: int | None = None
+    seconds_counter: int | None = None
     payload_length: int = 0
 
 
@@ -73,16 +76,19 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
     """Parse characteristic 34FEB341.
 
     Observed examples:
-      - door closed: B4 00 1C 00 00 01 06 00 00 00 00 00 00
-      - door open:   B4 00 1C 01 01 01 06 00 00 00 00 00 00
+      - closed, initial: B4 00 1C 00 00 01 06 00 00 00 00 00 00
+      - door open:       B4 00 1C 01 01 01 06 00 00 00 00 00 00
+      - closed later:    B4 00 1B 00 02 01 06 00 00 00 00 03 47
+      - lever moved:     B4 00 1B 00 02 00 06 00 00 00 00 04 78
 
     Current cautious mapping:
       - bytes 0..1 little-endian: unknown parameter/value, observed 180
-      - byte 2: ambient/room temperature candidate, observed 28
+      - byte 2: ambient/room temperature candidate, observed 27/28
       - byte 3: door open candidate, observed 0/1
-      - byte 4: related door/air/start status candidate, observed 0/1
-      - byte 5: status byte
-      - byte 6: status byte
+      - byte 4: air/operating status byte, observed 0/1/2
+      - byte 5: draught lever / air flap normal-position candidate, observed 0/1
+      - byte 6: status byte, observed 6
+      - bytes 11..12 big-endian: seconds counter / status timer candidate
     """
     data = bytes(payload or b"")
     parsed = HoxterStatus341(raw=data, raw_hex=bytes_to_hex(data), payload_length=len(data))
@@ -94,11 +100,15 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
     if len(data) >= 4:
         parsed.door_open_candidate = data[3] == 1
     if len(data) >= 5:
-        parsed.door_air_state_candidate = data[4] == 1
+        parsed.air_operating_status_byte_4 = data[4]
+        parsed.door_air_state_candidate = data[4] != 0
     if len(data) >= 6:
         parsed.status_byte_5 = data[5]
+        parsed.draught_lever_normal_candidate = data[5] == 1
     if len(data) >= 7:
         parsed.status_byte_6 = data[6]
+    if len(data) >= 13:
+        parsed.seconds_counter = int.from_bytes(data[11:13], "big", signed=False)
 
     return parsed
 
