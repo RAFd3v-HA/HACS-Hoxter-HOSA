@@ -39,6 +39,7 @@ BURN_PHASE_BY_AIR_STATUS: dict[int | None, str] = {
     3: "combustion",
     4: "active_combustion",
     5: "burnout",
+    6: "embers",
 }
 
 # The intermediate air-control stages are evenly spaced on this display scale.
@@ -48,6 +49,7 @@ AIR_STAGE_PERCENT_BY_STATUS: dict[int | None, int] = {
     3: 75,
     4: 50,
     5: 25,
+    6: 0,
 }
 
 

@@ -50,7 +50,8 @@
           "heating_up": "Anheizphase",
           "combustion": "Abbrandphase",
           "active_combustion": "Brennprozess",
-          "burnout": "Nachbrennen"
+          "burnout": "Nachbrennen",
+          "embers": "Glutphase"
         }
       },
       "draught_lever_status": {

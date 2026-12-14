@@ -50,7 +50,8 @@
           "heating_up": "Heating-up phase",
           "combustion": "Combustion phase",
           "active_combustion": "Burning",
-          "burnout": "Burnout"
+          "burnout": "Burnout",
+          "embers": "Embers phase"
         }
       },
       "draught_lever_status": {
