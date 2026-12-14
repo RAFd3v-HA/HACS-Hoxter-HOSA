@@ -16,7 +16,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -41,6 +41,15 @@ BURN_PHASE_BY_AIR_STATUS: dict[int | None, str] = {
     5: "burnout",
 }
 
+# The intermediate air-control stages are evenly spaced on this display scale.
+AIR_STAGE_PERCENT_BY_STATUS: dict[int | None, int] = {
+    0: 0,
+    2: 100,
+    3: 75,
+    4: 50,
+    5: 25,
+}
+
 
 SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
     HoxterHosSensorEntityDescription(
@@ -62,7 +71,8 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
     HoxterHosSensorEntityDescription(
         key="air_status",
         translation_key="air_status",
-        value_fn=lambda data: data.status_341.air_status,
+        native_unit_of_measurement=PERCENTAGE,
+        value_fn=lambda data: AIR_STAGE_PERCENT_BY_STATUS.get(data.status_341.air_status),
     ),
     HoxterHosSensorEntityDescription(
         key="burn_phase",
