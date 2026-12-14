@@ -52,6 +52,9 @@
       "burn_time_candidate": {
         "name": "Burn time candidate"
       },
+      "operating_hours": {
+        "name": "Operating hours"
+      },
       "firmware_revision": {
         "name": "Firmware revision"
       },

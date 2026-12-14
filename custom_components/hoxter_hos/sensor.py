@@ -4,15 +4,23 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from math import isfinite
+from time import monotonic
 from typing import Any
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
+from homeassistant.components.sensor import (
+    RestoreSensor,
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import EntityCategory, UnitOfTemperature
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN
+from .const import DEFAULT_UPDATE_INTERVAL, DOMAIN
 from .coordinator import HoxterHosCoordinator
 from .entity import HoxterHosEntity
 from .parser import HoxterData
@@ -130,9 +138,8 @@ async def async_setup_entry(
 ) -> None:
     """Set up Hoxter HOS A sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
-    async_add_entities(
-        HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS
-    )
+    sensors = [HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS]
+    async_add_entities([*sensors, HoxterHosOperatingHours(coordinator)])
 
 
 class HoxterHosSensor(HoxterHosEntity, SensorEntity):
@@ -155,3 +162,66 @@ class HoxterHosSensor(HoxterHosEntity, SensorEntity):
         if self.coordinator.data is None:
             return None
         return self.entity_description.value_fn(self.coordinator.data)
+
+
+class HoxterHosOperatingHours(HoxterHosEntity, RestoreSensor):
+    """Accumulate the observed duration at or above the HOS A start temperature."""
+
+    _attr_translation_key = "operating_hours"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_state_class = SensorStateClass.TOTAL
+    _attr_suggested_display_precision = 2
+
+    def __init__(self, coordinator: HoxterHosCoordinator) -> None:
+        """Initialize an independent counter for this HOS A device."""
+        super().__init__(coordinator, "operating_hours")
+        self._attr_native_value = 0.0
+        self._previous_hot_sample: float | None = None
+        update_interval = coordinator.update_interval or DEFAULT_UPDATE_INTERVAL
+        self._max_sample_gap = 2 * update_interval.total_seconds()
+
+    @property
+    def available(self) -> bool:
+        """Keep the accumulated total visible during a Bluetooth outage."""
+        return True
+
+    async def async_added_to_hass(self) -> None:
+        """Restore the total and start counting from the first observed hot sample."""
+        await super().async_added_to_hass()
+        restored = await self.async_get_last_sensor_data()
+        if restored is not None and restored.native_unit_of_measurement == UnitOfTime.HOURS:
+            value = restored.native_value
+            if isinstance(value, (int, float)) and isfinite(value) and value >= 0:
+                self._attr_native_value = float(value)
+        self._record_sample()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Record each valid polling interval and publish the accumulated time."""
+        self._record_sample()
+        super()._handle_coordinator_update()
+
+    @callback
+    def _record_sample(self) -> None:
+        """Only include intervals bounded by two valid hot samples."""
+        previous = self._previous_hot_sample
+        self._previous_hot_sample = None
+        if self.hass.is_stopping or not self.coordinator.last_update_success:
+            return
+        if (data := self.coordinator.data) is None:
+            return
+
+        status = data.status_341
+        if (
+            status.t_start is None
+            or not 80 <= status.t_start <= 250
+            or status.firebox_temperature is None
+            or status.firebox_temperature < status.t_start
+        ):
+            return
+
+        now = monotonic()
+        self._previous_hot_sample = now
+        if previous is not None and 0 < (elapsed := now - previous) <= self._max_sample_gap:
+            self._attr_native_value += elapsed / 3600
