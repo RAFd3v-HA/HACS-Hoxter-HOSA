@@ -41,7 +41,7 @@ class HoxterStatus341:
     air_status: int | None = None
     door_air_state_candidate: bool | None = None
     draught_lever_status: int | None = None
-    draught_lever_normal_candidate: bool | None = None
+    manual_control_active: bool | None = None
     flap_position_candidate: int | None = None
     burn_time_candidate: int | None = None
     payload_length: int = 0
@@ -80,7 +80,7 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
       - closed, initial: B4 00 1C 00 00 01 06 00 00 00 00 00 00
       - door open:       B4 00 1C 01 01 01 06 00 00 00 00 00 00
       - closed later:    B4 00 1B 00 02 01 06 00 00 00 00 03 47
-      - lever moved:     B4 00 1B 00 02 00 06 00 00 00 00 04 78
+      - lever raw 0:     B4 00 1B 00 02 00 06 00 00 00 00 04 78
       - hot, at 326 °C:  B4 01 46 00 04 01 06 00 00 00 00 07 1B
 
     Current cautious HOS A mapping:
@@ -88,7 +88,7 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
       - bytes 1..2 big-endian: firebox temperature, cross-checked at 326 °C
       - byte 3: door open, observed 0/1
       - byte 4: air/burn operating status byte, observed 0/1/2
-      - byte 5: draught lever / air flap normal-position candidate, observed 0/1
+      - byte 5: draught lever raw value, with 1 observed while manual control was off
       - byte 6: flap position / phase candidate, observed 6 while idle
       - bytes 11..12 big-endian: burn-time/status seconds counter candidate
     """
@@ -106,7 +106,8 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
         parsed.door_air_state_candidate = data[4] != 0
     if len(data) >= 6:
         parsed.draught_lever_status = data[5]
-        parsed.draught_lever_normal_candidate = data[5] == 1
+        if parsed.draught_lever_status == 1:
+            parsed.manual_control_active = False
     if len(data) >= 7:
         parsed.flap_position_candidate = data[6]
     if len(data) >= 13:
