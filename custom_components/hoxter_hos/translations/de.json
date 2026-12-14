@@ -38,13 +38,23 @@
         "name": "Starttemperatur der Abbrandregelung (T-START)"
       },
       "firebox_temperature": {
-        "name": "Temperatur am Hoxter-Fühler"
+        "name": "Temperatur im Feuerraum"
       },
       "air_status": {
         "name": "Stufe der Zuluftregelung"
       },
+      "burn_phase": {
+        "name": "Abbrandstatus",
+        "state": {
+          "inactive": "Inaktive Phase",
+          "heating_up": "Anheizphase",
+          "combustion": "Abbrandphase",
+          "active_combustion": "Brennprozess",
+          "burnout": "Nachbrennen"
+        }
+      },
       "draught_lever_status": {
-        "name": "Zuglufthebel Status Byte 5"
+        "name": "Manuelle Zuluftregelung (Hebel-Rohwert)"
       },
       "flap_position_candidate": {
         "name": "Klappen-Rohwert (unbestätigt)"
@@ -88,7 +98,7 @@
         "name": "Tür-/Luftstatus aktiv Kandidat"
       },
       "draught_lever_normal_candidate": {
-        "name": "Zuglufthebel Normalstellung Kandidat"
+        "name": "Manuelle Regelung"
       }
     }
   }

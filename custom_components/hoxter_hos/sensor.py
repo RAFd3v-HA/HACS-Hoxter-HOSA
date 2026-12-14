@@ -33,6 +33,15 @@ class HoxterHosSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[HoxterData], Any]
 
 
+BURN_PHASE_BY_AIR_STATUS: dict[int | None, str] = {
+    0: "inactive",
+    2: "heating_up",
+    3: "combustion",
+    4: "active_combustion",
+    5: "burnout",
+}
+
+
 SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
     HoxterHosSensorEntityDescription(
         key="t_start",
@@ -54,6 +63,13 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         key="air_status",
         translation_key="air_status",
         value_fn=lambda data: data.status_341.air_status,
+    ),
+    HoxterHosSensorEntityDescription(
+        key="burn_phase",
+        translation_key="burn_phase",
+        device_class=SensorDeviceClass.ENUM,
+        options=list(BURN_PHASE_BY_AIR_STATUS.values()),
+        value_fn=lambda data: BURN_PHASE_BY_AIR_STATUS.get(data.status_341.air_status),
     ),
     HoxterHosSensorEntityDescription(
         key="draught_lever_status",

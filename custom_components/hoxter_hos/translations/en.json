@@ -38,13 +38,23 @@
         "name": "Combustion control start temperature (T-START)"
       },
       "firebox_temperature": {
-        "name": "Hoxter probe temperature"
+        "name": "Temperature in the firebox"
       },
       "air_status": {
         "name": "Combustion air control stage"
       },
+      "burn_phase": {
+        "name": "Burn status",
+        "state": {
+          "inactive": "Inactive phase",
+          "heating_up": "Heating-up phase",
+          "combustion": "Combustion phase",
+          "active_combustion": "Burning",
+          "burnout": "Burnout"
+        }
+      },
       "draught_lever_status": {
-        "name": "Draught lever status byte 5"
+        "name": "Manual combustion air lever (raw value)"
       },
       "flap_position_candidate": {
         "name": "Damper raw value (unconfirmed)"
@@ -88,7 +98,7 @@
         "name": "Door/air state active candidate"
       },
       "draught_lever_normal_candidate": {
-        "name": "Draught lever normal position candidate"
+        "name": "Manual control"
       }
     }
   }
