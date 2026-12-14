@@ -35,22 +35,22 @@
   "entity": {
     "sensor": {
       "t_start": {
-        "name": "T-START"
+        "name": "Combustion control start temperature (T-START)"
       },
       "firebox_temperature": {
-        "name": "Firebox temperature"
+        "name": "Hoxter probe temperature"
       },
       "air_status": {
-        "name": "Air status"
+        "name": "Combustion air control stage"
       },
       "draught_lever_status": {
         "name": "Draught lever status byte 5"
       },
       "flap_position_candidate": {
-        "name": "Flap position candidate"
+        "name": "Damper raw value (unconfirmed)"
       },
       "burn_time_candidate": {
-        "name": "Burn time candidate"
+        "name": "Time since door closed"
       },
       "operating_hours": {
         "name": "Operating hours"

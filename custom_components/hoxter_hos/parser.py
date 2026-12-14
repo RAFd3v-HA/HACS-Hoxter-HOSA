@@ -81,10 +81,11 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
       - door open:       B4 00 1C 01 01 01 06 00 00 00 00 00 00
       - closed later:    B4 00 1B 00 02 01 06 00 00 00 00 03 47
       - lever moved:     B4 00 1B 00 02 00 06 00 00 00 00 04 78
+      - hot, at 326 °C:  B4 01 46 00 04 01 06 00 00 00 00 07 1B
 
     Current cautious HOS A mapping:
-      - bytes 0..1 little-endian: T-START setpoint, observed 180 °C
-      - byte 2: firebox/interior temperature candidate, observed 27/28 °C
+      - byte 0: T-START setpoint, observed 180 °C
+      - bytes 1..2 big-endian: firebox temperature, cross-checked at 326 °C
       - byte 3: door open, observed 0/1
       - byte 4: air/burn operating status byte, observed 0/1/2
       - byte 5: draught lever / air flap normal-position candidate, observed 0/1
@@ -94,10 +95,10 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
     data = bytes(payload or b"")
     parsed = HoxterStatus341(raw=data, raw_hex=bytes_to_hex(data), payload_length=len(data))
 
-    if len(data) >= 2:
-        parsed.t_start = int.from_bytes(data[0:2], "little", signed=False)
+    if data:
+        parsed.t_start = data[0]
     if len(data) >= 3:
-        parsed.firebox_temperature = data[2]
+        parsed.firebox_temperature = int.from_bytes(data[1:3], "big", signed=False)
     if len(data) >= 4:
         parsed.door_open = data[3] == 1
     if len(data) >= 5:

@@ -35,22 +35,22 @@
   "entity": {
     "sensor": {
       "t_start": {
-        "name": "T-START"
+        "name": "Starttemperatur der Abbrandregelung (T-START)"
       },
       "firebox_temperature": {
-        "name": "Feuerraumtemperatur"
+        "name": "Temperatur am Hoxter-Fühler"
       },
       "air_status": {
-        "name": "Luftstatus"
+        "name": "Stufe der Zuluftregelung"
       },
       "draught_lever_status": {
         "name": "Zuglufthebel Status Byte 5"
       },
       "flap_position_candidate": {
-        "name": "Klappenposition Kandidat"
+        "name": "Klappen-Rohwert (unbestätigt)"
       },
       "burn_time_candidate": {
-        "name": "Brennzeit Kandidat"
+        "name": "Zeit seit Türschließen"
       },
       "operating_hours": {
         "name": "Betriebsstunden"
