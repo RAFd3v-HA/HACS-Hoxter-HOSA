@@ -35,6 +35,12 @@ BINARY_SENSOR_DESCRIPTIONS: tuple[HoxterHosBinarySensorEntityDescription, ...] =
         value_fn=lambda data: data.status_341.door_open,
     ),
     HoxterHosBinarySensorEntityDescription(
+        key="incorrect_ignition",
+        translation_key="incorrect_ignition",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=lambda data: data.incorrect_ignition,
+    ),
+    HoxterHosBinarySensorEntityDescription(
         key="door_air_state_candidate",
         translation_key="door_air_state_candidate",
         entity_registry_enabled_default=False,

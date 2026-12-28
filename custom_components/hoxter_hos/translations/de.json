@@ -43,6 +43,9 @@
       "air_status": {
         "name": "Stufe der Zuluftregelung"
       },
+      "po_stage": {
+        "name": "Po-Stufe"
+      },
       "burn_phase": {
         "name": "Abbrandstatus",
         "state": {
@@ -55,13 +58,19 @@
         }
       },
       "draught_lever_status": {
-        "name": "Manuelle Zuluftregelung (Hebel-Rohwert)"
+        "name": "Status-Byte 5 (Rohwert)"
       },
       "flap_position_candidate": {
         "name": "Klappen-Rohwert (unbestätigt)"
       },
       "burn_time_candidate": {
         "name": "Zeit seit Türschließen"
+      },
+      "ignition_remaining": {
+        "name": "Restzeit bei falschem Anheizen"
+      },
+      "heating_duration": {
+        "name": "Aktuelle Heizdauer"
       },
       "operating_hours": {
         "name": "Betriebsstunden"
@@ -92,6 +101,9 @@
       }
     },
     "binary_sensor": {
+      "incorrect_ignition": {
+        "name": "Falsches Anheizen"
+      },
       "door_open": {
         "name": "Tür offen"
       },

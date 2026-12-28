@@ -71,6 +71,14 @@ class HoxterData:
     raw_345_hex: str | None = None
     info_345_text_candidate: str | None = None
     device_info: HoxterDeviceInformation = field(default_factory=HoxterDeviceInformation)
+    ignition_remaining: int | None = None
+
+    @property
+    def incorrect_ignition(self) -> bool | None:
+        """Derive the problem state from the same observation as the countdown."""
+        if self.ignition_remaining is None:
+            return None
+        return self.ignition_remaining > 0
 
 
 def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
@@ -87,8 +95,8 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
       - byte 0: T-START setpoint, observed 180 °C
       - bytes 1..2 big-endian: firebox temperature, cross-checked at 326 °C
       - byte 3: door open, observed 0/1
-      - byte 4: air/burn operating status byte, observed 0/1/2
-      - byte 5: draught lever raw value, with 1 observed while manual control was off
+      - byte 4: air/burn operating status byte, observed 0 through 6
+      - byte 5: raw status, also observed to change at the 15-minute ignition deadline
       - byte 6: flap position / phase candidate, observed 6 while idle
       - bytes 11..12 big-endian: burn-time/status seconds counter candidate
     """
@@ -97,9 +105,9 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
 
     if data:
         parsed.t_start = data[0]
-    if len(data) >= 3:
+    if len(data) >= 3 and data[1:3] != b"\xff\xff":
         parsed.firebox_temperature = int.from_bytes(data[1:3], "big", signed=False)
-    if len(data) >= 4:
+    if len(data) >= 4 and data[3] in (0, 1):
         parsed.door_open = data[3] == 1
     if len(data) >= 5:
         parsed.air_status = data[4]

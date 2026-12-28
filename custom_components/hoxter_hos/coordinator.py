@@ -32,6 +32,7 @@ from .const import (
     NAME,
     READ_CHARACTERISTICS,
 )
+from .ignition import IgnitionMonitor
 from .parser import HoxterData, bytes_to_hex, decode_text, parse_hoxter_data
 
 _LOGGER = logging.getLogger(__name__)
@@ -53,6 +54,7 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
         self.address: str = config_entry.data[CONF_ADDRESS]
         self.device_name: str = config_entry.data.get(CONF_NAME, NAME)
         self._lock = asyncio.Lock()
+        self._ignition_monitor = IgnitionMonitor()
 
         interval_seconds = config_entry.options.get("scan_interval", DEFAULT_SCAN_INTERVAL)
         update_interval = timedelta(seconds=interval_seconds)
@@ -67,7 +69,9 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
     async def _async_update_data(self) -> HoxterData:
         """Fetch data from the Hoxter HOS A BLE device."""
         async with self._lock:
-            return await self._async_read_device()
+            data = await self._async_read_device()
+            data.ignition_remaining = self._ignition_monitor.update(data.status_341)
+            return data
 
     async def _async_read_device(self) -> HoxterData:
         """Read known GATT characteristics.

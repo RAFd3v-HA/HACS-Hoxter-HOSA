@@ -43,6 +43,9 @@
       "air_status": {
         "name": "Combustion air control stage"
       },
+      "po_stage": {
+        "name": "Po stage"
+      },
       "burn_phase": {
         "name": "Burn status",
         "state": {
@@ -55,13 +58,19 @@
         }
       },
       "draught_lever_status": {
-        "name": "Manual combustion air lever (raw value)"
+        "name": "Status byte 5 (raw value)"
       },
       "flap_position_candidate": {
         "name": "Damper raw value (unconfirmed)"
       },
       "burn_time_candidate": {
         "name": "Time since door closed"
+      },
+      "ignition_remaining": {
+        "name": "Incorrect ignition time remaining"
+      },
+      "heating_duration": {
+        "name": "Current heating duration"
       },
       "operating_hours": {
         "name": "Operating hours"
@@ -92,6 +101,9 @@
       }
     },
     "binary_sensor": {
+      "incorrect_ignition": {
+        "name": "Incorrect ignition"
+      },
       "door_open": {
         "name": "Door open"
       },

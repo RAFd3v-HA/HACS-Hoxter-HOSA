@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from math import isfinite
 from time import monotonic
 from typing import Any
@@ -19,8 +20,9 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_UPDATE_INTERVAL, DOMAIN
+from .const import DEFAULT_UPDATE_INTERVAL, DOMAIN, HEATING_THRESHOLD_C
 from .coordinator import HoxterHosCoordinator
 from .entity import HoxterHosEntity
 from .parser import HoxterData
@@ -33,23 +35,22 @@ class HoxterHosSensorEntityDescription(SensorEntityDescription):
     value_fn: Callable[[HoxterData], Any]
 
 
-BURN_PHASE_BY_AIR_STATUS: dict[int | None, str] = {
-    0: "inactive",
-    2: "heating_up",
-    3: "combustion",
-    4: "active_combustion",
-    5: "burnout",
-    6: "embers",
-}
+@dataclass(frozen=True)
+class BurnStage:
+    """Three views of one controller status, shared by the display sensors."""
+
+    code: str
+    phase: str
+    air_percent: int
 
 # The intermediate air-control stages are evenly spaced on this display scale.
-AIR_STAGE_PERCENT_BY_STATUS: dict[int | None, int] = {
-    0: 0,
-    2: 100,
-    3: 75,
-    4: 50,
-    5: 25,
-    6: 0,
+BURN_STAGES: dict[int | None, BurnStage] = {
+    0: BurnStage("Po0", "inactive", 0),
+    2: BurnStage("Po1", "heating_up", 100),
+    3: BurnStage("Po2", "combustion", 75),
+    4: BurnStage("Po3", "active_combustion", 50),
+    5: BurnStage("Po4", "burnout", 25),
+    6: BurnStage("Po5", "embers", 0),
 }
 
 
@@ -74,14 +75,27 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         key="air_status",
         translation_key="air_status",
         native_unit_of_measurement=PERCENTAGE,
-        value_fn=lambda data: AIR_STAGE_PERCENT_BY_STATUS.get(data.status_341.air_status),
+        value_fn=lambda data: (
+            stage.air_percent if (stage := BURN_STAGES.get(data.status_341.air_status)) else None
+        ),
+    ),
+    HoxterHosSensorEntityDescription(
+        key="po_stage",
+        translation_key="po_stage",
+        device_class=SensorDeviceClass.ENUM,
+        options=[stage.code for stage in BURN_STAGES.values()],
+        value_fn=lambda data: (
+            stage.code if (stage := BURN_STAGES.get(data.status_341.air_status)) else None
+        ),
     ),
     HoxterHosSensorEntityDescription(
         key="burn_phase",
         translation_key="burn_phase",
         device_class=SensorDeviceClass.ENUM,
-        options=list(BURN_PHASE_BY_AIR_STATUS.values()),
-        value_fn=lambda data: BURN_PHASE_BY_AIR_STATUS.get(data.status_341.air_status),
+        options=[stage.phase for stage in BURN_STAGES.values()],
+        value_fn=lambda data: (
+            stage.phase if (stage := BURN_STAGES.get(data.status_341.air_status)) else None
+        ),
     ),
     HoxterHosSensorEntityDescription(
         key="draught_lever_status",
@@ -96,11 +110,23 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         value_fn=lambda data: data.status_341.flap_position_candidate,
     ),
     HoxterHosSensorEntityDescription(
+        key="ignition_remaining",
+        translation_key="ignition_remaining",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        value_fn=lambda data: data.ignition_remaining,
+    ),
+    HoxterHosSensorEntityDescription(
         key="burn_time_candidate",
         translation_key="burn_time_candidate",
-        native_unit_of_measurement="s",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
         entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda data: data.status_341.burn_time_candidate,
+        value_fn=lambda data: (
+            seconds // 60
+            if (seconds := data.status_341.burn_time_candidate) is not None
+            else None
+        ),
     ),
     HoxterHosSensorEntityDescription(
         key="firmware_revision",
@@ -167,7 +193,9 @@ async def async_setup_entry(
     """Set up Hoxter HOS A sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
     sensors = [HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS]
-    async_add_entities([*sensors, HoxterHosOperatingHours(coordinator)])
+    async_add_entities(
+        [*sensors, HoxterHosHeatingDuration(coordinator), HoxterHosOperatingHours(coordinator)]
+    )
 
 
 class HoxterHosSensor(HoxterHosEntity, SensorEntity):
@@ -190,6 +218,62 @@ class HoxterHosSensor(HoxterHosEntity, SensorEntity):
         if self.coordinator.data is None:
             return None
         return self.entity_description.value_fn(self.coordinator.data)
+
+
+class HoxterHosHeatingDuration(HoxterHosEntity, RestoreSensor):
+    """Measure a heating session across reloads and opening the door to refuel."""
+
+    _attr_translation_key = "heating_duration"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+
+    def __init__(self, coordinator: HoxterHosCoordinator) -> None:
+        """Keep an independent start time for this fireplace."""
+        super().__init__(coordinator, "heating_duration")
+        self._started_at: datetime | None = None
+
+    async def async_added_to_hass(self) -> None:
+        """Recover the start of a session that was active before restart."""
+        await super().async_added_to_hass()
+        previous = await self.async_get_last_state()
+        if previous is not None:
+            started_at = previous.attributes.get("started_at")
+            if isinstance(started_at, str):
+                self._started_at = dt_util.parse_datetime(started_at)
+        self._record_sample()
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str]:
+        """Save the start time with the sensor for Home Assistant to restore."""
+        if self._started_at is None:
+            return {}
+        return {"started_at": self._started_at.isoformat()}
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Publish the elapsed time on each device poll."""
+        self._record_sample()
+        super()._handle_coordinator_update()
+
+    @callback
+    def _record_sample(self) -> None:
+        """A valid reading at or below 50 °C ends the session."""
+        data = self.coordinator.data
+        if data is None or not self.coordinator.last_update_success:
+            self._attr_native_value = None
+            return
+        temperature = data.status_341.firebox_temperature
+        if temperature is None or temperature == 0xFFFF:
+            self._attr_native_value = None
+            return
+        if temperature <= HEATING_THRESHOLD_C:
+            self._started_at = None
+            self._attr_native_value = 0
+            return
+        now = dt_util.utcnow()
+        if self._started_at is None or self._started_at.tzinfo is None or self._started_at > now:
+            self._started_at = now
+        self._attr_native_value = int((now - self._started_at).total_seconds())
 
 
 class HoxterHosOperatingHours(HoxterHosEntity, RestoreSensor):
