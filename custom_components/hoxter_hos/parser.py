@@ -11,7 +11,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .const import CHAR_INFO_345, CHAR_STATUS_341, CHAR_STATUS_343, CHAR_STATUS_344
+from .const import (
+    CHAR_INFO_345,
+    CHAR_STATUS_341,
+    CHAR_STATUS_343,
+    CHAR_STATUS_344,
+    HEATING_THRESHOLD_C,
+)
 
 
 def bytes_to_hex(data: bytes | bytearray | None) -> str | None:
@@ -42,9 +48,15 @@ class HoxterStatus341:
     door_air_state_candidate: bool | None = None
     draught_lever_status: int | None = None
     manual_control_active: bool | None = None
-    flap_position_candidate: int | None = None
     burn_time_candidate: int | None = None
     payload_length: int = 0
+
+    @property
+    def heating_active(self) -> bool | None:
+        """Use the same temperature threshold for the display and session timer."""
+        if self.firebox_temperature is None or self.firebox_temperature == 0xFFFF:
+            return None
+        return self.firebox_temperature > HEATING_THRESHOLD_C
 
 
 @dataclass(slots=True)
@@ -97,7 +109,7 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
       - byte 3: door open, observed 0/1
       - byte 4: air/burn operating status byte, observed 0 through 6
       - byte 5: raw status, also observed to change at the 15-minute ignition deadline
-      - byte 6: flap position / phase candidate, observed 6 while idle
+      - byte 6: unknown, retained in raw diagnostics
       - bytes 11..12 big-endian: burn-time/status seconds counter candidate
     """
     data = bytes(payload or b"")
@@ -116,8 +128,6 @@ def parse_341(payload: bytes | bytearray | None) -> HoxterStatus341:
         parsed.draught_lever_status = data[5]
         if parsed.draught_lever_status == 1:
             parsed.manual_control_active = False
-    if len(data) >= 7:
-        parsed.flap_position_candidate = data[6]
     if len(data) >= 13:
         parsed.burn_time_candidate = int.from_bytes(data[11:13], "big", signed=False)
 

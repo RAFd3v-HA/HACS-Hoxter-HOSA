@@ -17,12 +17,13 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTemperature, UnitOfTime
+from homeassistant.const import PERCENTAGE, EntityCategory, Platform, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .const import DEFAULT_UPDATE_INTERVAL, DOMAIN, HEATING_THRESHOLD_C
+from .const import DEFAULT_UPDATE_INTERVAL, DOMAIN
 from .coordinator import HoxterHosCoordinator
 from .entity import HoxterHosEntity
 from .parser import HoxterData
@@ -103,11 +104,6 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         entity_registry_enabled_default=False,
         value_fn=lambda data: data.status_341.draught_lever_status,
-    ),
-    HoxterHosSensorEntityDescription(
-        key="flap_position_candidate",
-        translation_key="flap_position_candidate",
-        value_fn=lambda data: data.status_341.flap_position_candidate,
     ),
     HoxterHosSensorEntityDescription(
         key="ignition_remaining",
@@ -192,6 +188,17 @@ async def async_setup_entry(
 ) -> None:
     """Set up Hoxter HOS A sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
+
+    # Retire only this fireplace's old byte 6 sensor, even if it was renamed.
+    registry = er.async_get(hass)
+    old_id = registry.async_get_entity_id(
+        Platform.SENSOR, DOMAIN, f"{coordinator.address}_flap_position_candidate"
+    )
+    if old_id is not None:
+        old_entry = registry.async_get(old_id)
+        if old_entry is not None and old_entry.config_entry_id == entry.entry_id:
+            registry.async_remove(old_id)
+
     sensors = [HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS]
     async_add_entities(
         [*sensors, HoxterHosHeatingDuration(coordinator), HoxterHosOperatingHours(coordinator)]
@@ -262,11 +269,11 @@ class HoxterHosHeatingDuration(HoxterHosEntity, RestoreSensor):
         if data is None or not self.coordinator.last_update_success:
             self._attr_native_value = None
             return
-        temperature = data.status_341.firebox_temperature
-        if temperature is None or temperature == 0xFFFF:
+        active = data.status_341.heating_active
+        if active is None:
             self._attr_native_value = None
             return
-        if temperature <= HEATING_THRESHOLD_C:
+        if not active:
             self._started_at = None
             self._attr_native_value = 0
             return

@@ -33,6 +33,11 @@
     }
   },
   "entity": {
+    "switch": {
+      "fireplace_active": {
+        "name": "Fireplace active (display only)"
+      }
+    },
     "sensor": {
       "t_start": {
         "name": "Combustion control start temperature (T-START)"
@@ -59,9 +64,6 @@
       },
       "draught_lever_status": {
         "name": "Status byte 5 (raw value)"
-      },
-      "flap_position_candidate": {
-        "name": "Damper raw value (unconfirmed)"
       },
       "burn_time_candidate": {
         "name": "Time since door closed"

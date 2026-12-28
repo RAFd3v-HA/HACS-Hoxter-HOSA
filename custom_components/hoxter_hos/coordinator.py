@@ -145,14 +145,12 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
         )
         _LOGGER.debug(
             "Decoded 34FEB341: t_start=%s, firebox_temperature=%s, door_open=%s, "
-            "air_status=%s, draught_lever_status=%s, flap_position_candidate=%s, "
-            "burn_time_candidate=%s",
+            "air_status=%s, draught_lever_status=%s, burn_time_candidate=%s",
             data.status_341.t_start,
             data.status_341.firebox_temperature,
             data.status_341.door_open,
             data.status_341.air_status,
             data.status_341.draught_lever_status,
-            data.status_341.flap_position_candidate,
             data.status_341.burn_time_candidate,
         )
         return data

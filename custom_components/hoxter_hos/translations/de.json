@@ -33,6 +33,11 @@
     }
   },
   "entity": {
+    "switch": {
+      "fireplace_active": {
+        "name": "Kamin aktiv (nur Anzeige)"
+      }
+    },
     "sensor": {
       "t_start": {
         "name": "Starttemperatur der Abbrandregelung (T-START)"
@@ -59,9 +64,6 @@
       },
       "draught_lever_status": {
         "name": "Status-Byte 5 (Rohwert)"
-      },
-      "flap_position_candidate": {
-        "name": "Klappen-Rohwert (unbestätigt)"
       },
       "burn_time_candidate": {
         "name": "Zeit seit Türschließen"
