@@ -62,9 +62,6 @@
           "embers": "Embers phase"
         }
       },
-      "draught_lever_status": {
-        "name": "Status byte 5 (raw value)"
-      },
       "burn_time_candidate": {
         "name": "Time since door closed"
       },
@@ -88,18 +85,6 @@
       },
       "software_revision": {
         "name": "Software revision"
-      },
-      "raw_341": {
-        "name": "Raw data 34FEB341"
-      },
-      "raw_343": {
-        "name": "Raw data 34FEB343"
-      },
-      "raw_344": {
-        "name": "Raw data 34FEB344"
-      },
-      "raw_345": {
-        "name": "Raw data 34FEB345"
       },
       "info_345_text_candidate": {
         "name": "Text candidate 34FEB345"

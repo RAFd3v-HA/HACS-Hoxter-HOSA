@@ -23,6 +23,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .const import (
+    DEBUG_CHARACTERISTICS,
     DEFAULT_SCAN_INTERVAL,
     DEFAULT_UPDATE_INTERVAL,
     DEVICE_INFO_CHARACTERISTICS,
@@ -33,7 +34,7 @@ from .const import (
     READ_CHARACTERISTICS,
 )
 from .ignition import IgnitionMonitor
-from .parser import HoxterData, bytes_to_hex, decode_text, parse_hoxter_data
+from .parser import HoxterData, decode_text, parse_hoxter_data
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -119,11 +120,16 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
                     _LOGGER.debug("Device Information %s could not be read: %s", key, err)
                     device_info_values[key] = None
 
-            for uuid in READ_CHARACTERISTICS:
+            debug = _LOGGER.isEnabledFor(logging.DEBUG)
+            characteristics = READ_CHARACTERISTICS
+            if debug:
+                characteristics += DEBUG_CHARACTERISTICS
+            for uuid in characteristics:
                 try:
                     raw = bytes(await client.read_gatt_char(uuid))
                     raw_values[uuid] = raw
-                    _LOGGER.debug("Read %s: %s", uuid, bytes_to_hex(raw))
+                    if debug:
+                        _LOGGER.debug("Read %s: %s", uuid, raw.hex(" ").upper())
                 except (BleakError, asyncio.TimeoutError, OSError) as err:
                     _LOGGER.debug("Characteristic %s could not be read: %s", uuid, err)
 
@@ -145,12 +151,11 @@ class HoxterHosCoordinator(DataUpdateCoordinator[HoxterData]):
         )
         _LOGGER.debug(
             "Decoded 34FEB341: t_start=%s, firebox_temperature=%s, door_open=%s, "
-            "air_status=%s, draught_lever_status=%s, burn_time_candidate=%s",
+            "air_status=%s, burn_time_candidate=%s",
             data.status_341.t_start,
             data.status_341.firebox_temperature,
             data.status_341.door_open,
             data.status_341.air_status,
-            data.status_341.draught_lever_status,
             data.status_341.burn_time_candidate,
         )
         return data

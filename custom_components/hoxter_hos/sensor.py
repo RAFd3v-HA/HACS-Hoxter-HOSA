@@ -18,15 +18,12 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
-    CONF_UNIT_OF_MEASUREMENT,
     PERCENTAGE,
     EntityCategory,
-    Platform,
     UnitOfTemperature,
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
 
@@ -113,11 +110,17 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         ),
     ),
     HoxterHosSensorEntityDescription(
-        key="draught_lever_status",
-        translation_key="draught_lever_status",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda data: data.status_341.draught_lever_status,
+        key="burn_time_candidate",
+        translation_key="burn_time_candidate",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+        value_fn=lambda data: (
+            seconds // 60
+            if (seconds := data.status_341.burn_time_candidate) is not None
+            else None
+        ),
     ),
     HoxterHosSensorEntityDescription(
         key="t_start_timer",
@@ -136,20 +139,6 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         suggested_unit_of_measurement=UnitOfTime.MINUTES,
         suggested_display_precision=0,
         value_fn=lambda data: _minutes_left(data.ignition_remaining),
-    ),
-    HoxterHosSensorEntityDescription(
-        key="burn_time_candidate",
-        translation_key="burn_time_candidate",
-        device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.MINUTES,
-        suggested_unit_of_measurement=UnitOfTime.MINUTES,
-        suggested_display_precision=0,
-        entity_category=EntityCategory.DIAGNOSTIC,
-        value_fn=lambda data: (
-            seconds // 60
-            if (seconds := data.status_341.burn_time_candidate) is not None
-            else None
-        ),
     ),
     HoxterHosSensorEntityDescription(
         key="firmware_revision",
@@ -171,34 +160,6 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         value_fn=lambda data: data.device_info.software_revision,
     ),
     HoxterHosSensorEntityDescription(
-        key="raw_341",
-        translation_key="raw_341",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda data: data.status_341.raw_hex,
-    ),
-    HoxterHosSensorEntityDescription(
-        key="raw_343",
-        translation_key="raw_343",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda data: data.raw_343_hex,
-    ),
-    HoxterHosSensorEntityDescription(
-        key="raw_344",
-        translation_key="raw_344",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda data: data.raw_344_hex,
-    ),
-    HoxterHosSensorEntityDescription(
-        key="raw_345",
-        translation_key="raw_345",
-        entity_category=EntityCategory.DIAGNOSTIC,
-        entity_registry_enabled_default=False,
-        value_fn=lambda data: data.raw_345_hex,
-    ),
-    HoxterHosSensorEntityDescription(
         key="info_345_text_candidate",
         translation_key="info_345_text_candidate",
         entity_category=EntityCategory.DIAGNOSTIC,
@@ -215,39 +176,6 @@ async def async_setup_entry(
 ) -> None:
     """Set up Hoxter HOS A sensors."""
     coordinator: HoxterHosCoordinator = hass.data[DOMAIN][entry.entry_id]
-
-    # Retire only this fireplace's old byte 6 sensor, even if it was renamed.
-    registry = er.async_get(hass)
-    old_id = registry.async_get_entity_id(
-        Platform.SENSOR, DOMAIN, f"{coordinator.address}_flap_position_candidate"
-    )
-    if old_id is not None:
-        old_entry = registry.async_get(old_id)
-        if old_entry is not None and old_entry.config_entry_id == entry.entry_id:
-            registry.async_remove(old_id)
-
-    # Home Assistant retains the previous unit when the native unit changes.
-    # Migrate the old seconds default without overriding a user's chosen unit.
-    for key in ("burn_time_candidate", "heating_duration", "ignition_remaining"):
-        entity_id = registry.async_get_entity_id(
-            Platform.SENSOR, DOMAIN, f"{coordinator.address}_{key}"
-        )
-        if entity_id is None:
-            continue
-        registered = registry.async_get(entity_id)
-        if (
-            registered is None
-            or registered.config_entry_id != entry.entry_id
-            or registered.unit_of_measurement != UnitOfTime.SECONDS
-        ):
-            continue
-        options = registered.options.get(Platform.SENSOR, {})
-        if CONF_UNIT_OF_MEASUREMENT not in options:
-            registry.async_update_entity_options(
-                entity_id,
-                Platform.SENSOR,
-                {**options, CONF_UNIT_OF_MEASUREMENT: UnitOfTime.MINUTES},
-            )
 
     sensors = [HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS]
     async_add_entities(
@@ -282,9 +210,9 @@ class HoxterHosHeatingDuration(HoxterHosEntity, RestoreSensor):
 
     _attr_translation_key = "heating_duration"
     _attr_device_class = SensorDeviceClass.DURATION
-    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
-    _attr_suggested_unit_of_measurement = UnitOfTime.MINUTES
-    _attr_suggested_display_precision = 0
+    _attr_native_unit_of_measurement = UnitOfTime.HOURS
+    _attr_suggested_unit_of_measurement = UnitOfTime.HOURS
+    _attr_suggested_display_precision = 2
 
     def __init__(self, coordinator: HoxterHosCoordinator) -> None:
         """Keep an independent start time for this fireplace."""
@@ -332,13 +260,14 @@ class HoxterHosHeatingDuration(HoxterHosEntity, RestoreSensor):
         now = dt_util.utcnow()
         if self._started_at is None or self._started_at.tzinfo is None or self._started_at > now:
             self._started_at = now
-        self._attr_native_value = int((now - self._started_at).total_seconds()) // 60
+        self._attr_native_value = (now - self._started_at).total_seconds() / 3600
 
 
 class HoxterHosOperatingHours(HoxterHosEntity, RestoreSensor):
     """Accumulate the observed duration at or above the HOS A start temperature."""
 
     _attr_translation_key = "operating_hours"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_device_class = SensorDeviceClass.DURATION
     _attr_native_unit_of_measurement = UnitOfTime.HOURS
     _attr_state_class = SensorStateClass.TOTAL

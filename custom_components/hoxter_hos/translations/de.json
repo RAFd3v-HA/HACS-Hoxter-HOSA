@@ -62,9 +62,6 @@
           "embers": "Glutphase"
         }
       },
-      "draught_lever_status": {
-        "name": "Status-Byte 5 (Rohwert)"
-      },
       "burn_time_candidate": {
         "name": "Zeit seit Türschließen"
       },
@@ -88,18 +85,6 @@
       },
       "software_revision": {
         "name": "Software Revision"
-      },
-      "raw_341": {
-        "name": "Rohdaten 34FEB341"
-      },
-      "raw_343": {
-        "name": "Rohdaten 34FEB343"
-      },
-      "raw_344": {
-        "name": "Rohdaten 34FEB344"
-      },
-      "raw_345": {
-        "name": "Rohdaten 34FEB345"
       },
       "info_345_text_candidate": {
         "name": "Text Kandidat 34FEB345"

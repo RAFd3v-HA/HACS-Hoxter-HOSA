@@ -30,6 +30,7 @@ class HoxterHosConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Hoxter HOS A."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     _discovery_info: BluetoothServiceInfoBleak | None = None
 
