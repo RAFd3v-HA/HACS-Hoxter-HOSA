@@ -68,6 +68,9 @@
       "burn_time_candidate": {
         "name": "Time since door closed"
       },
+      "t_start_timer": {
+        "name": "T-Start Timer"
+      },
       "ignition_remaining": {
         "name": "Incorrect ignition time remaining"
       },

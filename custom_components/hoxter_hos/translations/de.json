@@ -68,6 +68,9 @@
       "burn_time_candidate": {
         "name": "Zeit seit Türschließen"
       },
+      "t_start_timer": {
+        "name": "T-Start Timer"
+      },
       "ignition_remaining": {
         "name": "Restzeit bei falschem Anheizen"
       },

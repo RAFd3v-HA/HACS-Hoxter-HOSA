@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from math import isfinite
+from math import ceil, isfinite
 from time import monotonic
 from typing import Any
 
@@ -17,7 +17,14 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import PERCENTAGE, EntityCategory, Platform, UnitOfTemperature, UnitOfTime
+from homeassistant.const import (
+    CONF_UNIT_OF_MEASUREMENT,
+    PERCENTAGE,
+    EntityCategory,
+    Platform,
+    UnitOfTemperature,
+    UnitOfTime,
+)
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -26,6 +33,7 @@ from homeassistant.util import dt as dt_util
 from .const import DEFAULT_UPDATE_INTERVAL, DOMAIN
 from .coordinator import HoxterHosCoordinator
 from .entity import HoxterHosEntity
+from .ignition import t_start_remaining
 from .parser import HoxterData
 
 
@@ -44,6 +52,7 @@ class BurnStage:
     phase: str
     air_percent: int
 
+
 # The intermediate air-control stages are evenly spaced on this display scale.
 BURN_STAGES: dict[int | None, BurnStage] = {
     0: BurnStage("Po0", "inactive", 0),
@@ -53,6 +62,11 @@ BURN_STAGES: dict[int | None, BurnStage] = {
     5: BurnStage("Po4", "burnout", 25),
     6: BurnStage("Po5", "embers", 0),
 }
+
+
+def _minutes_left(seconds: int | None) -> int | None:
+    """Keep the last minute visible until the deadline actually expires."""
+    return None if seconds is None else ceil(seconds / 60)
 
 
 SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
@@ -106,17 +120,30 @@ SENSOR_DESCRIPTIONS: tuple[HoxterHosSensorEntityDescription, ...] = (
         value_fn=lambda data: data.status_341.draught_lever_status,
     ),
     HoxterHosSensorEntityDescription(
+        key="t_start_timer",
+        translation_key="t_start_timer",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+        value_fn=lambda data: _minutes_left(t_start_remaining(data.status_341)),
+    ),
+    HoxterHosSensorEntityDescription(
         key="ignition_remaining",
         translation_key="ignition_remaining",
         device_class=SensorDeviceClass.DURATION,
-        native_unit_of_measurement=UnitOfTime.SECONDS,
-        value_fn=lambda data: data.ignition_remaining,
+        native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
+        value_fn=lambda data: _minutes_left(data.ignition_remaining),
     ),
     HoxterHosSensorEntityDescription(
         key="burn_time_candidate",
         translation_key="burn_time_candidate",
         device_class=SensorDeviceClass.DURATION,
         native_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_unit_of_measurement=UnitOfTime.MINUTES,
+        suggested_display_precision=0,
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: (
             seconds // 60
@@ -199,6 +226,29 @@ async def async_setup_entry(
         if old_entry is not None and old_entry.config_entry_id == entry.entry_id:
             registry.async_remove(old_id)
 
+    # Home Assistant retains the previous unit when the native unit changes.
+    # Migrate the old seconds default without overriding a user's chosen unit.
+    for key in ("burn_time_candidate", "heating_duration", "ignition_remaining"):
+        entity_id = registry.async_get_entity_id(
+            Platform.SENSOR, DOMAIN, f"{coordinator.address}_{key}"
+        )
+        if entity_id is None:
+            continue
+        registered = registry.async_get(entity_id)
+        if (
+            registered is None
+            or registered.config_entry_id != entry.entry_id
+            or registered.unit_of_measurement != UnitOfTime.SECONDS
+        ):
+            continue
+        options = registered.options.get(Platform.SENSOR, {})
+        if CONF_UNIT_OF_MEASUREMENT not in options:
+            registry.async_update_entity_options(
+                entity_id,
+                Platform.SENSOR,
+                {**options, CONF_UNIT_OF_MEASUREMENT: UnitOfTime.MINUTES},
+            )
+
     sensors = [HoxterHosSensor(coordinator, description) for description in SENSOR_DESCRIPTIONS]
     async_add_entities(
         [*sensors, HoxterHosHeatingDuration(coordinator), HoxterHosOperatingHours(coordinator)]
@@ -232,7 +282,9 @@ class HoxterHosHeatingDuration(HoxterHosEntity, RestoreSensor):
 
     _attr_translation_key = "heating_duration"
     _attr_device_class = SensorDeviceClass.DURATION
-    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_native_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_suggested_unit_of_measurement = UnitOfTime.MINUTES
+    _attr_suggested_display_precision = 0
 
     def __init__(self, coordinator: HoxterHosCoordinator) -> None:
         """Keep an independent start time for this fireplace."""
@@ -280,7 +332,7 @@ class HoxterHosHeatingDuration(HoxterHosEntity, RestoreSensor):
         now = dt_util.utcnow()
         if self._started_at is None or self._started_at.tzinfo is None or self._started_at > now:
             self._started_at = now
-        self._attr_native_value = int((now - self._started_at).total_seconds())
+        self._attr_native_value = int((now - self._started_at).total_seconds()) // 60
 
 
 class HoxterHosOperatingHours(HoxterHosEntity, RestoreSensor):
